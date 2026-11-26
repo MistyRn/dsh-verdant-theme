@@ -101,5 +101,5 @@
     </g>
 
   <text x="96" y="720" font-family="&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif" font-size="11" letter-spacing="1.8" fill="#5F715E">设计样张 · 非宿主截图 · 实际以 DSH 运行页为准</text>
-  <text x="1104" y="720" text-anchor="end" font-family="Georgia,serif" font-size="11" letter-spacing="2" fill="#5F715E">@local/dsh-verdant · 1.0.0</text>
+  <text x="1104" y="720" text-anchor="end" font-family="Georgia,serif" font-size="11" letter-spacing="2" fill="#5F715E">dsh-verdant-theme · 1.0.0</text>
 </svg>
