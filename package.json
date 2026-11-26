@@ -1,0 +1,69 @@
+{
+  "name": "dsh-verdant-theme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "verdant · 林间苗圃 — DSH 主题，色板与 onlywhx.online 同步：四叶草、浇水壶、晨光苗圃与林下夜色。",
+  "type": "module",
+  "engines": {
+    "dsh": "^0.2.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./docs/palette.svg": "./docs/palette.svg",
+    "./palette.json": "./palette.json",
+    "./docs/PALETTE.md": "./docs/PALETTE.md"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "build.mjs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "palette.json",
+    "src/tokens.css",
+    "src/theme.css",
+    "src/client.src.js",
+    "tools/gen-tokens.mjs",
+    "tools/sync-from-site.mjs",
+    "tools/check-contrast.mjs",
+    "tools/theme-sync.mjs",
+    "tools/pack.mjs",
+    "tools/host-tokens.css",
+    "tools/make-preview.mjs",
+    "tools/user-clover.png",
+    "docs/DETAIL.md",
+    "docs/PALETTE.md",
+    "docs/palette.svg",
+    "docs/preview-dark.png",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "skin",
+    "organic",
+    "naturalism",
+    "verdant",
+    "clover"
+  ],
+  "scripts": {
+    "theme:sync": "node tools/theme-sync.mjs",
+    "theme:build": "node build.mjs",
+    "theme:check": "node tools/check-contrast.mjs",
+    "pack": "node tools/pack.mjs"
+  }
+}

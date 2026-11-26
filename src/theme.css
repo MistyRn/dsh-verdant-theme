@@ -1,0 +1,1676 @@
+/* ============================================================================
+ * verdant · 林间苗圃 — DSH 主设计层
+ * 有机自然主义：露水、叶脉、茎线、浇水壶；昼为晨光苗圃，夜为林下夜色。
+ * 本文件与 tokens.css 一同内联进 client.js，不读取外部字体或位图。
+ * ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* 0. 主题常量与底材                                                           */
+/* -------------------------------------------------------------------------- */
+
+html {
+  --vd-read:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+    "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --vd-display:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+    "Songti SC", "SimSun", "Source Han Serif SC", serif;
+  --vd-fast: 140ms;
+  --vd-slow: 320ms;
+  --vd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --vd-clover: url("data:image/png;base64,__VD_CLOVER__");
+  --vd-leaf-bullet: url("data:image/svg+xml;base64,__VD_LEAF__");
+  /* 列表标记：三叶小枝，作蒙版，颜色随主题取 --vd-leaf-mid。 */
+  --vd-leaf-mark: url("data:image/svg+xml;base64,__VD_SPRIG__");
+  --vd-flower: url("data:image/svg+xml;base64,__VD_FLOWER__");
+  /* 二级标题前的双叶：上扬大叶 + 侧展小叶，叶脉镂空。 */
+  --vd-twoleaf: url("data:image/svg+xml;base64,__VD_TWOLEAF__");
+  /* 分隔线用的藤蔓，横向平铺。 */
+  --vd-vine: url("data:image/svg+xml;base64,__VD_VINE__");
+  --vd-menu-bg: color-mix(in srgb, var(--vd-paper-hi) 94%, transparent);
+  --vd-veil: color-mix(in srgb, var(--vd-paper) 84%, transparent);
+  --vd-glow: color-mix(in srgb, var(--vd-leaf) 30%, transparent);
+  --vd-glow-soft: color-mix(in srgb, var(--vd-leaf) 10%, transparent);
+  --vd-water-glow: color-mix(in srgb, var(--vd-water) 24%, transparent);
+  --vd-shadow-card:
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent),
+    0 18px 36px -30px rgb(var(--vd-shadow) / 0.62),
+    0 2px 8px -6px rgb(var(--vd-shadow) / 0.28);
+  color-scheme: light;
+}
+
+html:has(body[data-ds-dark-theme]),
+html[data-ds-dark-theme] {
+  --vd-menu-bg: color-mix(in srgb, var(--vd-card) 94%, transparent);
+  --vd-veil: color-mix(in srgb, var(--vd-paper) 86%, transparent);
+  --vd-glow: color-mix(in srgb, var(--vd-leaf) 36%, transparent);
+  --vd-glow-soft: color-mix(in srgb, var(--vd-leaf) 13%, transparent);
+  --vd-shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 24px 48px -32px #000,
+    0 2px 10px -8px #000;
+  color-scheme: dark;
+}
+
+html,
+html body {
+  min-height: 100%;
+}
+
+html {
+  background: var(--vd-paper);
+}
+
+html body {
+  background: transparent !important;
+  color: var(--vd-ink);
+  font-family: var(--vd-read);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 林间光：一层很慢的晨光／林隙光，不压文字。 */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(74% 50% at 12% -12%,
+      color-mix(in srgb, #fff4d6 88%, transparent) 0%,
+      transparent 64%),
+    radial-gradient(58% 56% at 102% 104%,
+      color-mix(in srgb, var(--vd-amber) 17%, transparent) 0%,
+      transparent 66%),
+    var(--vd-paper);
+}
+
+html:has(body[data-ds-dark-theme])::before,
+html[data-ds-dark-theme]::before {
+  background:
+    radial-gradient(62% 42% at 8% -10%,
+      color-mix(in srgb, var(--vd-amber) 11%, transparent) 0%,
+      transparent 66%),
+    radial-gradient(64% 58% at 100% 108%,
+      color-mix(in srgb, var(--vd-amber) 13%, transparent) 0%,
+      transparent 66%),
+    var(--vd-paper);
+}
+
+/* 细砂纸颗粒：4px 点阵，只做触感，不做花纹。 */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+  background-repeat: repeat;
+}
+
+html:has(body[data-ds-dark-theme])::after,
+html[data-ds-dark-theme]::after {
+  opacity: 0.068;
+}
+
+/* 宿主把纸色刷在中层容器上；统一让它们透出底材。 */
+html body [class*="_root"],
+html body [class*="_centerCol"],
+html body [class*="_mainPanel"],
+html body [class*="_viewArea"],
+html body [class*="_frame"],
+html body [class*="_canvas"] {
+  background: transparent !important;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--vd-leaf) 26%, transparent);
+  color: var(--vd-ink);
+}
+
+/* 滚动条：一截湿润的苔茎。 */
+html body *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html body *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html body *::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--vd-scroll);
+  background-clip: content-box;
+}
+
+html body *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--vd-scroll-hover);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. 侧栏：苗圃的木框                                                         */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_sidebarCol"] {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--vd-paper-hi) 62%, transparent) 0%,
+      transparent 26%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--vd-paper-hi) 84%, var(--vd-paper)) 0%,
+      var(--vd-paper) 46%,
+      var(--vd-paper-lo) 100%) !important;
+  border-right: 1px solid var(--vd-line-soft);
+  box-shadow: inset -24px 0 40px -42px rgb(var(--vd-shadow) / 0.8);
+}
+
+/* 右侧一道断续的茎线，像从栏顶垂下的藤。 */
+html body [class*="_sidebarCol"]::after {
+  content: "";
+  position: absolute;
+  top: 88px;
+  right: 5px;
+  bottom: 86px;
+  z-index: 0;
+  width: 1px;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--vd-leaf) 52%, transparent) 0 3px,
+    transparent 3px 9px
+  );
+  opacity: 0.24;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
+  pointer-events: none;
+}
+
+html:root {
+  /* 宿主未定义、第三方插件却会引用的常用变量；不补就会退回 #f2f2f2 之类浅底，
+     暗色主题下浅底配浅字，直接看不见。 */
+  --surface-1: var(--vd-paper-hi);
+  --surface-2: color-mix(in srgb, var(--vd-paper-hi) 62%, var(--vd-paper));
+  --surface-3: color-mix(in srgb, var(--vd-paper-hi) 38%, var(--vd-paper));
+  --border-color: var(--vd-line);
+}
+
+html:root:has(body[data-ds-dark-theme]),
+html:root[data-ds-dark-theme] {
+  --surface-1: var(--vd-card);
+  --surface-2: color-mix(in srgb, var(--vd-card) 82%, var(--vd-paper-hi));
+  --surface-3: color-mix(in srgb, var(--vd-card) 62%, var(--vd-paper-hi));
+  --border-color: var(--vd-line);
+}
+
+html body [class*="_logoRow"] {
+  border-bottom: 1px solid var(--vd-line-soft);
+}
+
+html body [class*="_brand_"] {
+  color: var(--vd-ink);
+}
+
+html body [class*="_brandName"] {
+  color: var(--vd-ink);
+}
+
+/* 品牌图标：鲸鱼换成四叶草，取新芽绿。 */
+html body [class*="_brandMark"] svg,
+html body svg[class*="_fish"] {
+  color: var(--vd-leaf);
+  background-color: var(--vd-leaf);
+  -webkit-mask-image: var(--vd-clover);
+  mask-image: var(--vd-clover);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--vd-leaf) 24%, transparent));
+  transition:
+    transform var(--vd-slow) var(--vd-ease-out),
+    filter var(--vd-slow) var(--vd-ease-out);
+}
+
+html body [class*="_brandMark"] svg > *,
+html body svg[class*="_fish"] > * {
+  display: none !important;
+}
+
+html body [class*="_brandMark"] svg {
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 auto;
+}
+
+html body [class*="_brand_"]:hover [class*="_brandMark"] svg {
+  transform: rotate(12deg) scale(1.06);
+  filter:
+    drop-shadow(0 0 9px color-mix(in srgb, var(--vd-leaf) 40%, transparent))
+    drop-shadow(0 0 2px color-mix(in srgb, var(--vd-dew) 32%, transparent));
+}
+
+/* 字标里的小牌：隐去 HARNESS 字形，原位写 verdant。 */
+html body [class*="_brandName"] {
+  position: relative;
+}
+
+html body [class*="_brandName"] svg rect,
+html body [class*="_brandName"] svg g[clip-path*="badge"] {
+  display: none !important;
+}
+
+html body [class*="_brandName"]::after {
+  content: "verdant";
+  position: absolute;
+  left: 66.25%;
+  top: 22.92%;
+  width: 33.33%;
+  height: 58.33%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px 7px 3px 7px;
+  /* 纯色实底：不再描边、不再渐变、不再内高光。 */
+  border: 0;
+  background: var(--vd-leaf);
+  /* 挖空字：牌底会盖住元素自身的文字区，color: transparent 会让字彻底消失，
+     故用该处侧栏的纸色填充字形，视觉上等同从实底里挖出来。 */
+  color: var(--vd-paper-hi);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+  /* 字号放大，方框尺寸不动；收窄字距与下移 1px，避免字顶到框沿。 */
+  font: 600 11px/1 var(--vd-sans, "Segoe UI", sans-serif);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translateY(1px);
+  text-transform: lowercase;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* 新建会话：一枚埋在土里的种子按钮。 */
+html body [class*="_newSession_"] {
+  position: relative;
+  border-color: transparent !important;
+  border-radius: 14px 14px 14px 5px;
+  background:
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--vd-leaf) 13%, transparent),
+      color-mix(in srgb, var(--vd-leaf) 5%, transparent) 58%,
+      transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--vd-leaf) 25%, transparent),
+    inset 2px 0 0 color-mix(in srgb, var(--vd-leaf) 42%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent);
+  transition:
+    transform var(--vd-fast) var(--vd-ease-out),
+    box-shadow var(--vd-fast) var(--vd-ease-out),
+    background-color var(--vd-fast) var(--vd-ease-out);
+}
+
+/* 与上方 logoRow 底边那根分割线拉开 12px，别让按钮贴着线。
+   宿主类名形如 hHd-Xa_newSession，结尾没有下划线，带尾下划线的
+   [class*="_newSession_"] 其实选不中它；这里用 button 限位，只补间距，
+   不碰上面那套配色。收起态由宿主 `.collapsed .newSession`（权重更高）
+   把 margin 归零，本规则在窄栏自然失效。 */
+html body button[class*="_newSession"] {
+  margin-top: 12px;
+}
+
+html body [class*="_newSession_"]:hover {
+  background-color: color-mix(in srgb, var(--vd-leaf) 8%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--vd-leaf) 40%, transparent),
+    inset 2px 0 0 color-mix(in srgb, var(--vd-leaf) 62%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent),
+    0 10px 20px -16px color-mix(in srgb, var(--vd-leaf) 50%, transparent);
+}
+
+html body [class*="_newSession_"]:hover > svg {
+  transform: rotate(90deg);
+}
+
+html body [class*="_newSessionLabelMask"] {
+  background: none;
+}
+
+/* 导航 / 项目 / 会话行：只加左缘苔痕，不改行高。 */
+html body [class*="_panelRow"],
+html body [class*="_projectRow"],
+html body [class*="_sessionRow"] {
+  border-radius: 11px 11px 11px 4px;
+  transition:
+    color var(--vd-fast) var(--vd-ease),
+    background-color var(--vd-fast) var(--vd-ease),
+    box-shadow var(--vd-fast) var(--vd-ease);
+}
+
+html body [class*="_panelRow"]:hover,
+html body [class*="_projectRow"]:hover,
+html body [class*="_sessionRow"]:hover {
+  background-color: color-mix(in srgb, var(--vd-leaf) 7%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--vd-leaf) 34%, transparent);
+}
+
+html body [class*="_panelRow"][class*="_selected"],
+html body [class*="_projectRow"][class*="_selected"],
+html body [class*="_sessionRow"][class*="_selected"],
+html body [class*="_panelRow"][data-active="true"],
+html body [class*="_sessionRow"][data-active="true"] {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--vd-leaf) 14%, transparent),
+      color-mix(in srgb, var(--vd-leaf) 5%, transparent) 74%,
+      transparent);
+  box-shadow: inset 2px 0 0 var(--vd-leaf);
+}
+
+html body [class*="_panelGlyph"] {
+  color: color-mix(in srgb, var(--vd-leaf) 72%, var(--vd-ink-soft));
+}
+
+html body [class*="_panelRow"]:hover [class*="_panelGlyph"],
+html body [class*="_projectRow"]:hover [class*="_panelGlyph"] {
+  color: var(--vd-leaf);
+}
+
+html body [class*="_sectionLabel"] {
+  color: var(--vd-ink-faint);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 10.2px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+}
+
+html body [class*="_searchInput"] {
+  border-radius: 12px 12px 12px 4px;
+  background: color-mix(in srgb, var(--vd-paper-lo) 82%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--vd-line),
+    inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
+  transition: box-shadow var(--vd-fast) var(--vd-ease);
+}
+
+html body [class*="_searchInput"]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--vd-leaf) 48%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+}
+
+html body [class*="_sidebarCol"] [class*="_scrollFade"] {
+  background: linear-gradient(180deg, transparent, var(--vd-paper) 88%);
+}
+
+html body [class*="_footArea"],
+html body [class*="_settingsArea"] {
+  border-top: 1px solid var(--vd-line-soft);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--vd-paper-lo) 52%, transparent));
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. 顶栏与会话页签                                                           */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_header_"] {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--vd-paper) 92%, transparent) 0%,
+      color-mix(in srgb, var(--vd-paper) 78%, transparent) 72%,
+      transparent 100%);
+  border-bottom: 1px solid var(--vd-line-soft);
+  backdrop-filter: blur(12px) saturate(1.04);
+}
+
+html body [class*="_titleRow"] [class*="_title_"],
+html body [class*="_header_"] [class*="_title_"] {
+  font-family: var(--vd-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--vd-ink);
+}
+
+html body [class*="_crumbs"] {
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 11.4px;
+  letter-spacing: 0.02em;
+  color: var(--vd-ink-faint);
+}
+
+html body [class*="_viewTabs"] {
+  border-bottom: 1px solid var(--vd-line-soft);
+  background: transparent;
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"] {
+  position: relative;
+  border-radius: 0;
+  color: var(--vd-ink-faint);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  background: transparent;
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--vd-leaf), var(--vd-dew) 72%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.55;
+  transition:
+    transform var(--vd-slow) var(--vd-ease-out),
+    opacity var(--vd-slow) var(--vd-ease-out);
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"]:hover {
+  color: var(--vd-ink-soft);
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"]:hover::after {
+  transform: scaleX(0.46);
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"][class*="_tabActive"],
+html body [class*="_viewTabs"] [class*="_tab_"][aria-selected="true"] {
+  color: var(--vd-ink);
+}
+
+html body [class*="_viewTabs"] [class*="_tab_"][class*="_tabActive"]::after,
+html body [class*="_viewTabs"] [class*="_tab_"][aria-selected="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+html body [class*="_headerUtilities"] button,
+html body [class*="_headerMenuButton"],
+html body [class*="_headerCorner"] {
+  border-radius: 999px;
+  color: var(--vd-ink-soft);
+  transition:
+    background-color var(--vd-fast) var(--vd-ease),
+    color var(--vd-fast) var(--vd-ease),
+    transform var(--vd-fast) var(--vd-ease-out);
+}
+
+html body [class*="_headerUtilities"] button:hover,
+html body [class*="_headerMenuButton"]:hover,
+html body [class*="_headerCorner"]:hover {
+  color: var(--vd-leaf);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. 对话正文：可读的页码                                                     */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_markdown_"] {
+  font-family: var(--vd-read);
+  font-size: 15.2px;
+  line-height: 1.86;
+  letter-spacing: 0.006em;
+  color: var(--vd-ink);
+}
+
+html body [class*="_markdown_"] p {
+  margin-block: 0.72em;
+}
+
+html body [class*="_markdown_"] h1,
+html body [class*="_markdown_"] h2,
+html body [class*="_markdown_"] h3,
+html body [class*="_markdown_"] h4 {
+  font-family: var(--vd-display);
+  font-weight: 600;
+  color: var(--vd-ink);
+  letter-spacing: 0.02em;
+  line-height: 1.38;
+}
+
+html body [class*="_markdown_"] h1 {
+  position: relative;
+  margin: 1.15em 0 0.55em;
+  padding-left: 1.12em;
+  font-size: 24px;
+}
+
+html body [class*="_markdown_"] h2 {
+  position: relative;
+  margin: 1.5em 0 0.6em;
+  /* 图标 1.3em 宽 + 约 0.32em 间隙。 */
+  padding-left: 1.62em;
+  padding-bottom: 0.34em;
+  font-size: 19.5px;
+  background-image: linear-gradient(90deg,
+    color-mix(in srgb, var(--vd-leaf) 52%, transparent),
+    transparent);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 58px 1px;
+}
+
+html body [class*="_markdown_"] h3 {
+  margin: 1.25em 0 0.45em;
+  padding-left: 0.62em;
+  border-left: 2px solid color-mix(in srgb, var(--vd-leaf) 52%, transparent);
+  font-size: 16.5px;
+}
+
+/* 一级图标是五瓣花；二级是带中脉、侧脉的线稿叶。图标由 mask 上色，随主题叶色走。 */
+html body [class*="_markdown_"] h1::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 0.8em;
+  height: 0.8em;
+  background-color: var(--vd-leaf);
+  -webkit-mask-image: var(--vd-flower);
+  mask-image: var(--vd-flower);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  opacity: 0.92;
+}
+
+html body [class*="_markdown_"] h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.06em;
+  width: 1.3em;
+  height: 1.3em;
+  background-color: var(--vd-leaf);
+  -webkit-mask-image: var(--vd-twoleaf);
+  mask-image: var(--vd-twoleaf);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  opacity: 0.9;
+}
+
+html body [class*="_markdown_"] strong {
+  color: var(--vd-leaf);
+  font-weight: 600;
+}
+
+html body [class*="_markdown_"] em {
+  color: var(--vd-clay);
+}
+
+html body [class*="_markdown_"] a {
+  color: var(--vd-water);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--vd-water) 46%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--vd-fast) var(--vd-ease);
+}
+
+html body [class*="_markdown_"] a:hover {
+  color: var(--vd-leaf);
+  text-decoration-color: color-mix(in srgb, var(--vd-leaf) 52%, transparent);
+}
+
+html body [class*="_markdown_"] blockquote {
+  margin: 0.9em 0;
+  padding: 0.64em 1em;
+  border-left: 2px solid color-mix(in srgb, var(--vd-leaf) 62%, transparent);
+  border-radius: 0 12px 12px 4px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--vd-leaf) 8%, transparent),
+    transparent 82%);
+  color: var(--vd-ink-soft);
+  font-style: italic;
+}
+
+/* 列表标记是三叶小枝：list-style-image 无法定尺寸，改由 ::before 绘制蒙版并显式给宽高。 */
+html body [class*="_markdown_"] ul {
+  list-style: none;
+  padding-left: 1.35em;
+}
+
+html body [class*="_markdown_"] ul > li {
+  position: relative;
+  padding-left: 0.22em;
+}
+
+html body [class*="_markdown_"] ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.16em;
+  top: 0.3em;
+  width: 1em;
+  height: 1em;
+  background-color: var(--vd-leaf-mid);
+  -webkit-mask-image: var(--vd-leaf-mark);
+  mask-image: var(--vd-leaf-mark);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  pointer-events: none;
+}
+
+html body [class*="_markdown_"] ol li::marker {
+  color: var(--vd-leaf-deep);
+  font-family: var(--vd-mono);
+  font-size: 0.82em;
+}
+
+/* 分隔线换成一条藤蔓：细波浪主茎 + 交替小叶，横向平铺。 */
+html body [class*="_markdown_"] hr {
+  height: 14px;
+  margin: 1.5em 0;
+  border: 0;
+  background-color: color-mix(in srgb, var(--vd-leaf-mid) 78%, transparent);
+  -webkit-mask-image: var(--vd-vine);
+  mask-image: var(--vd-vine);
+  -webkit-mask-size: 48px 14px;
+  mask-size: 48px 14px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: left center;
+  mask-position: left center;
+}
+
+html body [class*="_markdown_"] code {
+  padding: 0.1em 0.36em;
+  border-radius: 5px;
+  border: 1px solid var(--vd-line-soft);
+  background: color-mix(in srgb, var(--vd-leaf) 8%, var(--vd-paper-hi));
+  color: var(--vd-ink) !important;
+  font-family: var(--vd-mono);
+  font-size: 0.86em;
+}
+
+html body [class*="_markdown_"] pre {
+  padding: 0.95em 1.05em;
+  border: 1px solid var(--vd-line);
+  border-radius: 14px 14px 14px 5px;
+  background: var(--vd-code-bg) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+  overflow: auto;
+}
+
+html body [class*="_markdown_"] pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12.6px;
+  line-height: 1.72;
+}
+
+html body [class*="_markdown_"] table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.4px;
+  line-height: 1.6;
+}
+
+html body [class*="_markdown_"] thead th {
+  background: color-mix(in srgb, var(--vd-leaf) 12%, var(--vd-paper-hi));
+  color: var(--vd-ink);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 11.8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+html body [class*="_markdown_"] th,
+html body [class*="_markdown_"] td {
+  padding: 0.52em 0.68em;
+  border-bottom: 1px solid var(--vd-line-soft);
+}
+
+html body [class*="_markdown_"] tbody tr:hover {
+  background: color-mix(in srgb, var(--vd-leaf) 5%, transparent);
+}
+
+html body [class*="_markdown_"] img {
+  border-radius: 14px 14px 14px 5px;
+  border: 1px solid var(--vd-line-soft);
+  box-shadow: var(--vd-shadow-card);
+}
+
+html body [class*="_markdown_"] mark {
+  padding: 0.04em 0.2em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--vd-amber) 24%, transparent);
+  color: var(--vd-ink);
+}
+
+html body [class*="_markdown_"] summary {
+  color: var(--vd-ink-soft);
+  cursor: pointer;
+}
+
+/* 用户气泡：一片卷边的叶子；助手正文仍留在纸面上。 */
+html body [class*="_userStack"] [class*="_bubble_"] {
+  border: 1px solid color-mix(in srgb, var(--vd-leaf) 26%, transparent);
+  border-radius: 18px 18px 6px 18px;
+  background:
+    linear-gradient(158deg,
+      color-mix(in srgb, var(--vd-leaf) 15%, var(--vd-paper-hi)) 0%,
+      color-mix(in srgb, var(--vd-leaf) 7%, var(--vd-paper-hi)) 62%,
+      color-mix(in srgb, var(--vd-leaf) 4%, var(--vd-paper-hi)) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent),
+    0 12px 24px -22px rgb(var(--vd-shadow) / 0.6);
+  color: var(--vd-ink);
+}
+
+html body [class*="_userStack"] [class*="_bubble_"] [class*="_plainRun_"] {
+  background: transparent !important;
+}
+
+html body [class*="_userRow"] {
+  color: var(--vd-ink-soft);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. 运行中的工具痕迹                                                         */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_callRow"] {
+  border-radius: 12px 12px 12px 4px;
+  transition: background-color var(--vd-fast) var(--vd-ease);
+}
+
+html body [class*="_callRow"]:hover {
+  background: color-mix(in srgb, var(--vd-leaf) 6%, transparent);
+}
+
+html body [class*="_summary_"] {
+  border-radius: 8px;
+  color: var(--vd-ink-soft);
+  font-family: var(--vd-mono);
+  font-size: 11.4px;
+  letter-spacing: 0.01em;
+  transition: background-color var(--vd-fast) var(--vd-ease);
+}
+
+html body [class*="_summary_"]:hover {
+  background: color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+}
+
+html body [class*="_summaryText"] {
+  font-family: var(--vd-mono);
+  font-size: 11.4px;
+}
+
+html body [class*="_summarySuffix"],
+html body [class*="_durationNumber"],
+html body [class*="_timeStart"],
+html body [class*="_timeEnd"],
+html body [class*="_endInfo"],
+html body [class*="_timestamp"] {
+  color: var(--vd-ink-faint);
+  font-family: var(--vd-mono);
+  font-size: 10.4px;
+}
+
+html body [class*="_flowItem"] {
+  position: relative;
+}
+
+html body [class*="_flowItem"]::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0.74em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vd-leaf) 58%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+}
+
+html body [class*="_leading"] [class*="_iconIdle"] {
+  color: var(--vd-leaf-mid);
+  opacity: 0.92;
+}
+
+html body [class*="_errorSummary"] {
+  color: var(--vd-clay-deep);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+}
+
+html body [class*="_fileLink_"],
+html body [class*="_fileMention_"] {
+  padding: 0.08em 0.5em;
+  border: 1px solid color-mix(in srgb, var(--vd-water) 26%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--vd-water) 9%, transparent);
+  color: color-mix(in srgb, var(--vd-water) 72%, var(--vd-ink));
+  font-family: var(--vd-mono);
+  font-size: 11px;
+}
+
+html body [class*="_refChip"],
+html body [class*="_pill_"],
+html body [class*="_source_"] {
+  padding: 0.08em 0.62em;
+  border: 1px solid var(--vd-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vd-paper-hi) 72%, transparent);
+  color: var(--vd-ink-soft);
+  font-family: var(--vd-mono);
+  font-size: 10.6px;
+}
+
+html body [class*="_bannerWrap"] {
+  border: 1px dashed color-mix(in srgb, var(--vd-leaf) 32%, transparent);
+  border-radius: 10px 10px 10px 4px;
+  background: color-mix(in srgb, var(--vd-leaf) 6%, transparent);
+  color: var(--vd-ink-soft);
+  font-family: var(--vd-display);
+  font-style: italic;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. 代码 / 表格 / 差异                                                       */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_tableScroll"] {
+  border: 1px solid var(--vd-line);
+  border-radius: 14px 14px 14px 5px;
+  background: color-mix(in srgb, var(--vd-card) 86%, transparent);
+  overflow: auto;
+}
+
+html body [data-diff],
+html body [data-search],
+html body [data-terminal] {
+  border-radius: 12px 12px 12px 4px;
+}
+
+html body [data-terminal] {
+  border: 1px solid var(--vd-line);
+  background: var(--vd-bark) !important;
+  color: var(--vd-cream) !important;
+}
+
+html body [class*="_plainRun_"],
+html body [class*="_pureRun_"] {
+  color: var(--vd-ink);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. 输入区：一只悬在纸面上的玻璃浅盘                                          */
+/* -------------------------------------------------------------------------- */
+
+/* 宿主 composerSeat 原本在 36px 处收成实心纸色，会把卡片背后的正文整片挡掉。
+   这里底座保持透明，改由伪元素做一层「磨砂地毯」：整块座面按 --vd-frost-blur
+   糊住背后正文，再用遮罩让上缘渐隐，于是正文自纸面滑入玻璃，不见硬边。
+   压暗色仍是 --vd-composer-scrim，往后要重新压暗正文只调这一个。 */
+html body [class*="_composerSeat"] {
+  background: none !important;
+  /* 自建层叠上下文，让负 z-index 的磨砂层停在卡片之下、正文之上。 */
+  isolation: isolate;
+}
+
+html body [class*="_composerSeat"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg,
+    transparent 0px,
+    var(--vd-composer-scrim, transparent) 36px);
+  -webkit-backdrop-filter: blur(var(--vd-frost-blur)) saturate(var(--vd-frost-saturate));
+  backdrop-filter: blur(var(--vd-frost-blur)) saturate(var(--vd-frost-saturate));
+  /* 上缘渐隐：0 处不糊，34px 起满糊，交界不再出现一刀切线。 */
+  -webkit-mask: linear-gradient(180deg, transparent 0px, #000 34px);
+  mask: linear-gradient(180deg, transparent 0px, #000 34px);
+  pointer-events: none;
+}
+
+/* iOS 式毛玻璃卡片：纸色只留薄薄一层，背后正文照样看得见糊；
+   受光的轮廓交给下面那圈玻璃棱。 */
+html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"]) {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--vd-line) 62%, transparent);
+  border-radius: 22px 22px 22px 7px;
+  background:
+    linear-gradient(164deg,
+      color-mix(in srgb, var(--vd-paper-hi) var(--vd-frost-tint-1), transparent) 0%,
+      color-mix(in srgb, var(--vd-paper) var(--vd-frost-tint-2), transparent) 58%,
+      color-mix(in srgb, var(--vd-paper-lo) var(--vd-frost-tint-3), transparent) 100%);
+  -webkit-backdrop-filter: blur(var(--vd-frost-blur)) saturate(var(--vd-frost-saturate));
+  backdrop-filter: blur(var(--vd-frost-blur)) saturate(var(--vd-frost-saturate));
+  isolation: isolate;
+  box-shadow: var(--vd-shadow-card);
+  transition:
+    border-color var(--vd-fast) var(--vd-ease),
+    box-shadow var(--vd-slow) var(--vd-ease-out);
+}
+
+/* 玻璃棱：沿轮廓的 1px 受光反光。上缘最亮，左右渐弱，下缘一条暗线收边。
+   用 padding + mask 扣出真正的 1px 环，inset: -1px 让它正好压在卡片边框上。 */
+html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"])::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(152deg,
+    var(--vd-rim-hi) 0%,
+    var(--vd-rim-mid) 24%,
+    var(--vd-rim-lo) 46%,
+    var(--vd-rim-lo) 64%,
+    var(--vd-rim-shade) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 棱线靠 mask 扣环；两者都不支持时整块渐变会糊在卡片上，退回无棱的细边。 */
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"])::after {
+    display: none;
+  }
+}
+
+/* 不支持背景模糊的浏览器：卡片退回不透明纸面，座面退回实心纸色渐变，
+   正文照样读得清，只是没了那层霜。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"]) {
+    background: var(--vd-paper-hi);
+  }
+
+  html body [class*="_composerSeat"]::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask: none;
+    mask: none;
+    background: linear-gradient(180deg,
+      transparent 0px,
+      color-mix(in srgb, var(--vd-paper) 92%, transparent) 34px);
+  }
+}
+
+/* 槽沿一线露水。 */
+html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"])::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--vd-dew) 46%, transparent) 50%,
+    transparent);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+html body [class*="_composerStack"] :is([data-composer-card], [class*="_card_"]):focus-within {
+  border-color: color-mix(in srgb, var(--vd-leaf) 40%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--vd-leaf) 10%, transparent),
+    0 18px 36px -28px color-mix(in srgb, var(--vd-leaf) 42%, transparent),
+    0 2px 8px -6px rgb(var(--vd-shadow) / 0.28);
+}
+
+html body [class*="_composerStack"] textarea,
+html body [class*="_composerStack"] [contenteditable="true"] {
+  font-family: var(--vd-read);
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--vd-ink);
+  caret-color: var(--vd-leaf);
+}
+
+html body [class*="_composerStack"] :is([data-composer-placeholder], [class*="_placeholder"]) {
+  color: var(--vd-ink-faint);
+  font-family: var(--vd-read);
+  font-size: 14px;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  opacity: 1;
+}
+
+html body [class*="_composerStack"] [class*="_add_"] {
+  border: 1px dashed color-mix(in srgb, var(--vd-leaf) 36%, transparent);
+  border-radius: 50%;
+  color: var(--vd-leaf);
+  transition:
+    background-color var(--vd-fast) var(--vd-ease),
+    border-color var(--vd-fast) var(--vd-ease),
+    transform var(--vd-slow) var(--vd-ease-out);
+}
+
+html body [class*="_composerStack"] [class*="_add_"]:hover {
+  border-color: color-mix(in srgb, var(--vd-leaf) 62%, transparent);
+  background: color-mix(in srgb, var(--vd-leaf) 14%, transparent);
+  transform: rotate(90deg);
+}
+
+html body button[class*="_86kJGG_trigger"],
+html body button[class*="_9r0rkG_trigger"],
+html body [class*="_modes"] button,
+html body [class*="_standardControls"] button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--vd-ink-soft);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 12px;
+  transition:
+    background-color var(--vd-fast) var(--vd-ease),
+    border-color var(--vd-fast) var(--vd-ease),
+    color var(--vd-fast) var(--vd-ease);
+}
+
+html body button[class*="_86kJGG_trigger"]:hover,
+html body button[class*="_9r0rkG_trigger"]:hover,
+html body [class*="_modes"] button:hover,
+html body [class*="_standardControls"] button:hover {
+  border-color: color-mix(in srgb, var(--vd-leaf) 26%, transparent);
+  background: color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+  color: var(--vd-leaf-deep);
+}
+
+html body [class*="_9r0rkG_triggerEffort"] {
+  color: var(--vd-amber-deep);
+  font-family: var(--vd-mono);
+  font-size: 10px;
+}
+
+html body [class*="_composerStack"] [class*="_primary_"] {
+  border: 1px solid color-mix(in srgb, var(--vd-leaf-deep) 58%, transparent);
+  background:
+    radial-gradient(120% 120% at 28% 18%,
+      color-mix(in srgb, var(--vd-dew) 88%, #fff) 0%,
+      var(--vd-leaf) 48%,
+      var(--vd-leaf-deep) 100%);
+  color: var(--vd-cream);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    0 6px 16px -12px color-mix(in srgb, var(--vd-leaf) 72%, transparent);
+}
+
+html body [class*="_composerStack"] [class*="_primary_"]:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: saturate(1.06) brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 12px 22px -14px color-mix(in srgb, var(--vd-leaf) 80%, transparent);
+}
+
+html body [class*="_composerStack"] [class*="_primary_"]:disabled {
+  border: 1px dashed color-mix(in srgb, var(--vd-leaf) 36%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--vd-leaf) 64%, transparent);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* 输入区下方的小字：一枚芽点代替花纹。 */
+html body [class*="_dock_"] {
+  color: var(--vd-ink-faint);
+  font-family: var(--vd-mono);
+  font-size: 10.1px;
+  letter-spacing: 0.035em;
+}
+
+html body [class*="_dock_"]::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vd-leaf) 58%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vd-leaf) 7%, transparent);
+  vertical-align: 0.12em;
+}
+
+html body [class*="_activity_"] {
+  color: var(--vd-leaf-deep);
+  font-family: var(--vd-mono);
+  font-size: 10.2px;
+  letter-spacing: 0.02em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. 空态：播撒智慧之种                                                       */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_composerHero"] {
+  background: transparent;
+}
+
+html body [class*="_composerHero"] [class*="_headline"] {
+  font-family: var(--vd-display);
+  font-weight: 500;
+  font-size: clamp(24px, 2.3vw, 31px);
+  line-height: 1.34;
+  letter-spacing: 0.1em;
+  color: var(--vd-ink);
+  background-image: linear-gradient(102deg,
+    var(--vd-ink) 0%,
+    var(--vd-leaf) 34%,
+    var(--vd-sheen) 50%,
+    var(--vd-leaf) 66%,
+    var(--vd-ink) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--vd-leaf) 12%, transparent));
+  animation: vd-title-flow 20s ease-in-out infinite alternate;
+}
+
+/* 「预览版」回归宿主原生的灰色小胶囊，只恢复被标题渐变裁字影响的填充色。 */
+html body [class*="_composerHero"] [class*="_previewBadge"] {
+  -webkit-text-fill-color: currentColor;
+}
+
+html body [class*="_fishHitbox"] {
+  width: 1.2em;
+  height: 1.2em;
+  min-width: 1.2em;
+  align-items: center;
+}
+
+html body svg[class*="_fish"] {
+  width: 1.2em !important;
+  height: 1.2em !important;
+  flex: 0 0 auto;
+  transform-origin: 50% 82%;
+  animation: vd-clover-sway 7.4s ease-in-out infinite;
+}
+
+html body [class*="_heroWorkspaceRow"] button,
+html body [class*="_heroWorkspaceRow"] button[class*="_seat"] {
+  border: 1px solid color-mix(in srgb, var(--vd-line) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vd-paper-hi) 62%, transparent);
+  color: var(--vd-ink-soft);
+  transition:
+    background-color var(--vd-fast) var(--vd-ease),
+    border-color var(--vd-fast) var(--vd-ease),
+    color var(--vd-fast) var(--vd-ease),
+    transform var(--vd-fast) var(--vd-ease-out);
+}
+
+html body [class*="_heroWorkspaceRow"] button:hover,
+html body [class*="_heroWorkspaceRow"] button[class*="_seat"]:hover {
+  border-color: color-mix(in srgb, var(--vd-leaf) 34%, transparent);
+  background: color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+  color: var(--vd-leaf-deep);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. 浮层：菜单、弹窗、提示与通知                                             */
+/* -------------------------------------------------------------------------- */
+
+html body [role="menu"],
+html body [class*="_menu_"] {
+  border: 1px solid var(--vd-line-strong);
+  border-radius: 16px 16px 16px 6px;
+  background: var(--vd-menu-bg);
+  backdrop-filter: blur(14px) saturate(1.06);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent),
+    0 26px 52px -32px rgb(var(--vd-shadow) / 0.7),
+    0 4px 14px -10px rgb(var(--vd-shadow) / 0.38);
+}
+
+html body [role="menuitem"],
+html body [role="menuitemradio"],
+html body [role="menuitemcheckbox"],
+html body [role="option"] {
+  border-radius: 9px 9px 9px 3px;
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  transition:
+    background-color var(--vd-fast) var(--vd-ease),
+    color var(--vd-fast) var(--vd-ease);
+}
+
+html body [role="menuitem"]:hover,
+html body [role="menuitem"][data-highlighted],
+html body [role="menuitemradio"]:hover,
+html body [role="menuitemcheckbox"]:hover,
+html body [role="option"]:hover {
+  background: color-mix(in srgb, var(--vd-leaf) 10%, transparent);
+  color: var(--vd-leaf-deep);
+}
+
+html body [role="dialog"],
+html body [class*="_dialog_"],
+html body [class*="_modalSurface"] {
+  border: 1px solid var(--vd-line);
+  border-radius: 22px 22px 22px 8px;
+  background: var(--vd-paper-hi);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent),
+    0 44px 84px -44px rgb(var(--vd-shadow) / 0.8),
+    0 8px 24px -16px rgb(var(--vd-shadow) / 0.42);
+}
+
+html body [role="dialog"] h1,
+html body [role="dialog"] h2,
+html body [role="dialog"] h3 {
+  font-family: var(--vd-display);
+  letter-spacing: 0.02em;
+  color: var(--vd-ink);
+}
+
+html body [role="tooltip"] {
+  border: 1px solid color-mix(in srgb, var(--vd-dew) 18%, transparent);
+  border-radius: 8px 8px 8px 3px;
+  background: var(--vd-bark);
+  color: var(--vd-cream);
+  font-family: var(--vd-sans, "Segoe UI", sans-serif);
+  font-size: 11.5px;
+  box-shadow: 0 12px 26px -18px #000;
+}
+
+html body [class*="_toast_"] {
+  border: 1px solid var(--vd-line-strong);
+  border-radius: 14px 14px 14px 5px;
+  background: var(--vd-paper-hi);
+  box-shadow: 0 22px 44px -30px rgb(var(--vd-shadow) / 0.7);
+}
+
+html body [class*="_toast_"] button {
+  color: var(--vd-toast-action);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 9. 全局交互：每个按钮都要有回响                                             */
+/* -------------------------------------------------------------------------- */
+
+html body :is(button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], a) {
+  transition:
+    color var(--vd-fast) var(--vd-ease),
+    background-color var(--vd-fast) var(--vd-ease),
+    border-color var(--vd-fast) var(--vd-ease),
+    box-shadow var(--vd-fast) var(--vd-ease),
+    transform var(--vd-fast) var(--vd-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html body :is(button, [role="button"]):not(:disabled):hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--vd-leaf) 9%, transparent);
+}
+
+html body :is(button, [role="button"]):not(:disabled):active {
+  transform: translateY(0) scale(0.985);
+}
+
+html body button:not(:disabled) > svg {
+  transition: transform var(--vd-fast) var(--vd-ease-out);
+}
+
+html body button:not(:disabled):hover > svg {
+  transform: rotate(-5deg);
+}
+
+html body :is(button, [role="button"], [role="tab"], [role="menuitem"], input, textarea, [contenteditable="true"]):focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--vd-leaf) 72%, transparent);
+  outline-offset: 2px;
+}
+
+html body input,
+html body textarea,
+html body select {
+  accent-color: var(--vd-leaf);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10. 运行状态：浇水壶 + 细心栽培中                                            */
+/* -------------------------------------------------------------------------- */
+
+/* 宿主的鲸尾让位给水壶；壶由 client.js 注入。 */
+html body [data-chat-running] [class*="runningIcon"],
+html body [data-chat-running] [class*="runningWhale"] {
+  display: none !important;
+}
+
+.vd-can {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 1.9em;
+  height: 1.9em;
+  margin-right: 0.12em;
+  color: var(--vd-leaf);
+  filter: drop-shadow(0 0 0.18em color-mix(in srgb, var(--vd-leaf) 34%, transparent));
+  /* 整只容器左右镜像：壶身、长嘴、水流与四滴水珠一起翻到右侧，坐标不必重算。 */
+  transform: scaleX(-1);
+  transform-origin: 50% 58%;
+}
+
+/* 只让壶身摆；水流与落点留在原位。 */
+.vd-can > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 64% 32%;
+  animation: vd-can-tilt 3.4s cubic-bezier(0.42, 0.02, 0.52, 0.98) infinite;
+  will-change: transform;
+}
+
+.vd-can .vd-stream {
+  position: absolute;
+  left: 10.5%;
+  top: 46%;
+  width: 0.085em;
+  height: 0.36em;
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--vd-water) 64%, transparent),
+    color-mix(in srgb, var(--vd-water) 7%, transparent));
+  opacity: 0;
+  transform: scaleY(0.25);
+  transform-origin: top center;
+  animation: vd-stream 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.vd-can .vd-drop {
+  position: absolute;
+  left: 8.8%;
+  top: 50%;
+  width: 0.13em;
+  height: 0.18em;
+  border-radius: 56% 56% 62% 62% / 72% 72% 38% 38%;
+  background: var(--vd-water);
+  opacity: 0;
+  animation: vd-drop 3.4s cubic-bezier(0.36, 0, 0.8, 0.55) infinite;
+  pointer-events: none;
+}
+
+.vd-can .vd-drop:nth-child(3) { left: 8.8%; animation-delay: 0s; }
+.vd-can .vd-drop:nth-child(4) { left: 13.2%; animation-delay: 0.42s; }
+.vd-can .vd-drop:nth-child(5) { left: 6.2%; animation-delay: 0.84s; }
+.vd-can .vd-drop:nth-child(6) { left: 11.4%; animation-delay: 1.26s; }
+
+/* 文字与扫光同呼吸；峰值正对倾倒的那一刻。 */
+html body [data-chat-running] [class*="runningText"],
+html body [data-chat-running] [data-shimmer-text],
+html body [data-chat-running] [data-shimmer] [class*="_text"] {
+  color: var(--vd-leaf) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background-image: none !important;
+  text-shadow:
+    0 0 0.26em color-mix(in srgb, var(--vd-leaf) 34%, transparent),
+    0 0 0.9em color-mix(in srgb, var(--vd-leaf) 10%, transparent);
+  animation: vd-running-glow 3.4s cubic-bezier(0.42, 0.02, 0.52, 0.98) infinite !important;
+}
+
+html body [data-chat-running] [data-shimmer] [class*="_sweep"] {
+  color: var(--vd-dew) !important;
+  filter: drop-shadow(0 0 0.3em color-mix(in srgb, var(--vd-dew) 44%, transparent));
+}
+
+html body [data-chat-running] [data-shimmer] [class*="_sweep"] * {
+  color: inherit !important;
+}
+
+html body [data-chat-running] [data-shimmer-text]::after {
+  color: var(--vd-dew) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  text-shadow: 0 0 0.34em color-mix(in srgb, var(--vd-dew) 40%, transparent);
+}
+
+@keyframes vd-can-tilt {
+  0%, 12%, 100% { transform: rotate(-3deg); }
+  32%, 62% { transform: rotate(-17deg); }
+  78% { transform: rotate(-8deg); }
+}
+
+@keyframes vd-stream {
+  0%, 26% { opacity: 0; transform: scaleY(0.2); }
+  38% { opacity: 0.72; transform: scaleY(1); }
+  64% { opacity: 0.56; transform: scaleY(1); }
+  80%, 100% { opacity: 0; transform: scaleY(0.32); }
+}
+
+@keyframes vd-drop {
+  0%, 30% { opacity: 0; transform: translate(0, 0) scale(0.42); }
+  40% { opacity: 0.95; }
+  72% { opacity: 0.72; transform: translate(-0.03em, 0.36em) scale(1); }
+  92%, 100% { opacity: 0; transform: translate(-0.06em, 0.56em) scale(0.66); }
+}
+
+@keyframes vd-running-glow {
+  0%, 100% {
+    text-shadow:
+      0 0 0.2em color-mix(in srgb, var(--vd-leaf) 24%, transparent),
+      0 0 0.72em color-mix(in srgb, var(--vd-leaf) 7%, transparent);
+  }
+  48% {
+    text-shadow:
+      0 0 0.34em color-mix(in srgb, var(--vd-leaf) 48%, transparent),
+      0 0 1.14em color-mix(in srgb, var(--vd-leaf) 20%, transparent),
+      0 0 0.5em color-mix(in srgb, var(--vd-dew) 18%, transparent);
+  }
+}
+
+@keyframes vd-clover-sway {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3.4deg) translateY(-0.03em); }
+}
+
+@keyframes vd-title-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 11. 动效偏好                                                                */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html body [class*="_composerHero"] [class*="_headline"] {
+    animation: none;
+    background-position: 40% 50%;
+  }
+
+  html body svg[class*="_fish"] {
+    animation: none;
+    transform: rotate(-2deg);
+  }
+
+  .vd-can > svg {
+    animation: none;
+    transform: rotate(-14deg);
+  }
+
+  .vd-can .vd-drop,
+  .vd-can .vd-stream {
+    animation: none;
+    opacity: 0;
+  }
+
+  html body [data-chat-running] [class*="runningText"] {
+    animation: none;
+  }
+
+
+  html body :is(button, [role="button"]):not(:disabled):hover,
+  html body :is(button, [role="button"]):not(:disabled):active {
+    transform: none;
+  }
+
+  html body button:not(:disabled):hover > svg {
+    transform: none;
+  }
+
+  html body [class*="_composerStack"] [class*="_primary_"]:hover:not(:disabled) {
+    transform: none;
+  }
+
+  html body [class*="_composerStack"] [class*="_add_"]:hover {
+    transform: none;
+  }
+
+  html body [class*="_brand_"]:hover [class*="_brandMark"] svg {
+    transform: none;
+  }
+
+  html body [class*="_newSession_"]:hover > svg {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 12. 侧栏：顶栏、新会话按钮、工具栏都不进滚动流；只有会话列表滚              */
+/* -------------------------------------------------------------------------- */
+
+/* 这里刻意不用 position:sticky。粘顶依赖「顶部两行本身在滚动容器里」这件事，
+   flex 容器 + 宿主类名一变就可能静默失效，前几版正是这么把按钮滚走的。
+   改为结构性固定：侧栏根不滚，顶栏与按钮是静态兄弟，滚动权只交给最内层会话
+   列表。按钮不在任何滚动容器里，位移在物理上做不出来。
+
+   代价说清：插件行不再与会话行共用同一条滚动流（工具栏本身不动），
+   整栏仍然只有一条滚动条，就是会话列表那条。 */
+
+html body [class*="_sidebarCol"] [class*="_root"]:has(> [class*="_panelList"]) {
+  /* 根容器不滚；上下内边距归零，让顶栏与底条贴住栏口。 */
+  overflow: hidden !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 顶栏、新会话按钮、底条：定高，不进滚动流，也不会被挤扁。 */
+html body [class*="_sidebarCol"] [class*="_logoRow"],
+html body [class*="_sidebarCol"] [class*="_newSession"],
+html body [class*="_sidebarCol"] [class*="_footArea"] {
+  flex: 0 0 auto !important;
+}
+
+/* 新会话按钮：静态定位，任何状态下都不位移。
+   顺带掐掉全局 hover 那 1px 上浮 —— 按钮要「钉死」就不该有移动。 */
+html body [class*="_sidebarCol"] [class*="_newSession"] {
+  position: relative !important;
+  top: auto !important;
+  transform: none !important;
+}
+
+html body button[class*="_newSession"]:hover,
+html body button[class*="_newSession"]:focus-visible,
+html body button[class*="_newSession"]:active {
+  transform: none !important;
+}
+
+/* 插件行：正常不滚，只有窗口矮到装不下时才让出高度自己滚一段，
+   免得把会话区挤成零高、或把底条顶出栏外。 */
+html body [class*="_sidebarCol"] [class*="_panelList"] {
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+/* 会话区：吃掉剩余高度，自己不滚，把滚动让给内层列表。 */
+html body [class*="_sidebarCol"] [class*="_regionArea"] {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html body [class*="_sidebarCol"] [class*="_regionArea"] > [class*="_root"] {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html body [class*="_sidebarCol"] [class*="_listArea"] {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 会话列表接管滚动：整栏唯一的滚动条就落在这里。
+   列表并不直属 _listArea，中间还隔着 _treeBody，故用后代选择器。 */
+html body [class*="_sidebarCol"] [class*="_listArea"] [class*="_list"]:not([class*="_listTop"]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: stable;
+}
+
+/* 底条：宿主首个色标是 transparent，滚到底时行会透出来，这里换成纸色。 */
+html body [class*="_sidebarCol"] [class*="_footArea"],
+html body [class*="_sidebarCol"] [class*="_settingsArea"] {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--vd-paper) 62%, transparent) 0%,
+    var(--vd-paper) 34%,
+    color-mix(in srgb, var(--vd-paper-lo) 92%, var(--vd-paper)) 100%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 12.1 新会话按钮内部：图标与文字居中，快捷键提示整条不要                     */
+/* -------------------------------------------------------------------------- */
+
+html body [class*="_newSessionShortcut"] {
+  display: none !important;
+}
+
+/* 遮罩层改成居中容器；宿主那道「悬停削淡标题右缘给快捷键让位」的 mask-image
+   一并置空，否则会咬掉居中标题的末字。 */
+html body [class*="_newSessionLabelMask"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+html body [class*="_newSessionContent"] {
+  width: auto !important;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+html body [class*="_newSessionLabel"] {
+  max-width: 100%;
+}
+
+/* 按钮自带的 container-type:inline-size 只为那条已删的 @container 收缩逻辑服务，
+   留着会给元素套上 containment，个别浏览器据此干扰定位，故卸掉。 */
+html body [class*="_newSession"] {
+  container-type: normal !important;
+}

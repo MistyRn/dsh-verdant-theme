@@ -1,0 +1,600 @@
+/* ============================================================================
+ * 苔纸手记 · Verdant Herbarium — DSH Web GUI 皮肤
+ *
+ * 立意：把对话界面做成一本压着干叶的植物学手记。
+ *   · 纸：暖米色纤维纸，带极细颗粒与斜光，不用纯白。
+ *   · 墨：深褐近黑，正文用衬线，像印刷体而不是 UI 体。
+ *   · 苔：主色是林下苔藓与地衣的绿，用于品牌、按钮、强调。
+ *   · 陶：用户自己的话用陶土色，像手写便签贴在页边。
+ *   · 形：圆角不对称（左上大、右下收），边缘有纤维感，不用锐利直角。
+ *
+ * 两套调色板各自完整定义：昼（默认）与夜（body[data-ds-dark-theme]）。
+ * 选择器用 html body / html body[data-ds-dark-theme]，特异性均高于宿主。
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------- 1. 昼色 */
+/* 调色板同时挂在 html 上：纸色与纸纹要由 html 承担，才能在 html 上取到 --og-*。 */
+html,
+html body {
+  /* —— 原色（自用） —— */
+  --og-paper: #f3eee2;
+  --og-paper-hi: #fbf7ec;
+  --og-paper-lo: #eae3d2;
+  --og-paper-deep: #ddd4bf;
+  --og-ink: #23211b;
+  --og-ink-soft: #4f4a3d;
+  --og-ink-faint: #8b8271;
+  --og-line: rgba(66, 56, 38, 0.16);
+  --og-line-soft: rgba(66, 56, 38, 0.09);
+  --og-line-strong: rgba(66, 56, 38, 0.24);
+  --og-moss: #4f6b4c;
+  --og-moss-deep: #37492f;
+  --og-moss-soft: #e3e9d9;
+  --og-lichen: #93a886;
+  --og-clay: #a8624a;
+  --og-clay-deep: #8a4c37;
+  --og-clay-soft: #f0e0d6;
+  --og-ochre: #bf8b3f;
+  --og-bark: #33301f;
+  --og-bark-soft: #3e3a2a;
+  --og-cream: #f6f1e3;
+  --og-shadow: 38 30 16;
+  --og-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Songti SC",
+    "Source Han Serif SC", "Noto Serif CJK SC", Georgia, serif;
+  --og-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --og-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, monospace;
+  /* 正文混排：拉丁走衬线（印刷感），汉字落到黑体（笔画细的宋体在暗底小字上发糊）。
+     字体栈顺序即生效顺序，故拉丁族在前、中文字族在后。 */
+  --og-text: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    "Helvetica Neue", sans-serif;
+  --og-ui: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --og-ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --og-speed: 180ms;
+
+  /* —— 静态调色板：整体改写成暖纸 / 苔绿 / 陶土 —— */
+  --dsw-static-neutral-bluish-00: #fbf7ec;
+  --dsw-static-neutral-bluish-50: #f6f1e4;
+  --dsw-static-neutral-bluish-55: #f2eddf;
+  --dsw-static-neutral-bluish-60: #efe9da;
+  --dsw-static-neutral-bluish-75: #e7e0cf;
+  --dsw-static-neutral-bluish-90: #e0d8c6;
+  --dsw-static-neutral-bluish-100: #d8cfba;
+  --dsw-static-neutral-bluish-150: #cfc5ae;
+  --dsw-static-neutral-bluish-200: #c4b9a0;
+  --dsw-static-neutral-bluish-300: #b0a48a;
+  --dsw-static-neutral-bluish-310: #a89c82;
+  --dsw-static-neutral-bluish-400: #968a72;
+  --dsw-static-neutral-bluish-500: #85795f;
+  --dsw-static-neutral-bluish-600: #6e6350;
+  --dsw-static-neutral-bluish-700: #5a5040;
+  --dsw-static-neutral-bluish-750: #4c4334;
+  --dsw-static-neutral-bluish-800: #3a332b;
+  --dsw-static-neutral-bluish-850: #2e2821;
+  --dsw-static-neutral-bluish-875: #26211a;
+  --dsw-static-neutral-bluish-900: #1f1b15;
+  --dsw-static-neutral-bluish-950: #17140f;
+  --dsw-static-neutral-bluish-1000: #12100b;
+
+  --dsw-static-neutral-00: #fffdf6;
+  --dsw-static-neutral-50: #f8f4e9;
+  --dsw-static-neutral-100: #f1ecde;
+  --dsw-static-neutral-150: #e9e3d3;
+  --dsw-static-neutral-200: #e1dac8;
+  --dsw-static-neutral-250: #d8d0bc;
+  --dsw-static-neutral-300: #cec5b0;
+  --dsw-static-neutral-400: #a99f8b;
+  --dsw-static-neutral-500: #8d8370;
+  --dsw-static-neutral-550: #7a715e;
+  --dsw-static-neutral-600: #655d4c;
+  --dsw-static-neutral-700: #4a443a;
+  --dsw-static-neutral-800: #332f28;
+  --dsw-static-neutral-850: #2a2721;
+  --dsw-static-neutral-900: #1c1a15;
+  --dsw-static-neutral-1000: #0d0c09;
+
+  --dsw-static-deepseek-50: #eef1e6;
+  --dsw-static-deepseek-100: #e2e8d6;
+  --dsw-static-deepseek-200: #cfd9be;
+  --dsw-static-deepseek-300: #b4c4a0;
+  --dsw-static-deepseek-400: #93a883;
+  --dsw-static-deepseek-450: #7c8f6d;
+  --dsw-static-deepseek-500: #5e7355;
+  --dsw-static-deepseek-600: #4b5d44;
+  --dsw-static-deepseek-700-delete: #3b4a36;
+  --dsw-static-deepseek-800: #2e3a2a;
+  --dsw-static-deepseek-900: #232c20;
+
+  --dsw-static-blue-50: #eef2ec;
+  --dsw-static-blue-50p: #edf2ea;
+  --dsw-static-blue-75: #e6ece4;
+  --dsw-static-blue-100: #dce4d8;
+  --dsw-static-blue-300: #b3c4ac;
+  --dsw-static-blue-400: #93a98c;
+  --dsw-static-blue-450: #7f967a;
+  --dsw-static-blue-500: #6a8165;
+  --dsw-static-blue-600: #556a52;
+  --dsw-static-blue-800: #33402f;
+  --dsw-static-blue-900: #232d21;
+  --dsw-static-blue-950: #1a2218;
+
+  --dsw-static-green-100: #e5eedd;
+  --dsw-static-green-400: #8fa97e;
+  --dsw-static-green-500: #5e7a54;
+  --dsw-static-green-500-a08: rgba(94, 122, 84, 0.08);
+  --dsw-static-green-500-a12: rgba(94, 122, 84, 0.14);
+  --dsw-static-green-900: #2b3a26;
+
+  --dsw-static-amber-100: #f6ebd6;
+  --dsw-static-amber-400: #d7a85f;
+  --dsw-static-amber-500: #c08a3e;
+  --dsw-static-amber-600: #a3722f;
+  --dsw-static-amber-900: #3a2c17;
+
+  --dsw-static-red-50: #f9ede8;
+  --dsw-static-red-100: #f4dfd6;
+  --dsw-static-red-400: #c9775c;
+  --dsw-static-red-400-a12: rgba(201, 119, 92, 0.14);
+  --dsw-static-red-500: #b4533c;
+  --dsw-static-red-600: #9e4430;
+  --dsw-static-red-600-a08: rgba(158, 68, 48, 0.08);
+  --dsw-static-red-900: #3d1b13;
+
+  --dsw-static-violet-400: #a6b39a;
+  --dsw-static-violet-600: #6f8168;
+
+  /* —— 语义层 —— */
+  --dsw-alias-bg-base: var(--og-paper);
+  --dsw-alias-bg-document-preview: var(--og-paper-lo);
+  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--og-moss) 34%, transparent);
+  --dsw-alias-label-document-preview: var(--og-ink-soft);
+  --dsw-alias-bg-layer-1: var(--og-paper-hi);
+  --dsw-alias-bg-layer-2: var(--og-paper-hi);
+  --dsw-alias-bg-layer-3: var(--og-paper);
+  --dsw-alias-bg-mask-1: rgba(30, 24, 12, 0.26);
+  --dsw-alias-bg-mask-2: rgba(30, 24, 12, 0.13);
+  --dsw-alias-bg-mask-3: rgba(30, 24, 12, 0.46);
+  --dsw-alias-bg-mask-photo: rgba(18, 15, 8, 0.88);
+  --dsw-alias-bg-mask-drop: rgba(251, 247, 236, 0.72);
+  --dsw-alias-bg-module-platform: var(--og-paper-lo);
+  --dsw-alias-bg-multi-select: var(--og-moss-soft);
+  --dsw-alias-bg-overlay: var(--og-paper-hi);
+  --dsw-alias-bg-skeleton: rgba(66, 56, 38, 0.06);
+
+  --dsw-alias-border-inverted2: rgba(255, 255, 255, 0);
+  --dsw-alias-border-inverted: rgba(255, 255, 255, 0);
+  --dsw-alias-border-l1: var(--og-line-soft);
+  --dsw-alias-border-l2: var(--og-line);
+  --dsw-alias-border-l2-darkmode-thin: var(--og-line-soft);
+  --dsw-alias-border-l3: var(--og-line);
+  --dsw-alias-border-l4: var(--og-line-strong);
+  --dsw-alias-border-selected: var(--og-moss);
+
+  --dsw-alias-brand-primary: var(--og-moss-deep);
+  --dsw-alias-brand-primary-invert: var(--og-cream);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--og-moss);
+  --dsw-alias-brand-text: var(--og-moss-deep);
+
+  --dsw-alias-button-contrast-fill: var(--og-ink-soft);
+  --dsw-alias-button-elevated-fill: var(--og-paper-hi);
+  --dsw-alias-button-floating-fill: var(--og-paper-hi);
+  --dsw-alias-button-floating-hover: var(--og-paper-lo);
+  --dsw-alias-button-ghost-active-border: var(--og-moss);
+  --dsw-alias-button-ghost-active-fill: var(--og-moss-soft);
+  --dsw-alias-button-ghost-active-hover: color-mix(in srgb, var(--og-moss) 16%, var(--og-paper-hi));
+  --dsw-alias-button-info-fill: var(--og-moss);
+  --dsw-alias-button-info-hover: var(--og-moss-deep);
+  --dsw-alias-button-primary-dimmed: var(--og-moss-soft);
+  --dsw-alias-button-primary-fill: var(--og-moss);
+  --dsw-alias-button-primary-hover: var(--og-moss-deep);
+  --dsw-alias-button-tool-bar-fill: rgba(51, 48, 31, 0.5);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.32);
+  --dsw-alias-button-tool-bar-hover: rgba(51, 48, 31, 0.62);
+
+  --dsw-alias-card-fill: #f8f3e6;
+  --dsw-alias-card-fill-hover: #f2ecdb;
+  --dsw-alias-card-tile-fill: color-mix(in srgb, #fffdf6 52%, transparent);
+
+  --dsw-alias-chart-messages: var(--og-moss);
+  --dsw-alias-chart-system: var(--og-ink-faint);
+  --dsw-alias-chart-tools: var(--og-clay);
+
+  --dsw-alias-hovercard-bg: var(--og-bark);
+  --dsw-alias-hovercard-label-primary: var(--og-cream);
+  --dsw-alias-hovercard-label-secondary: #cfc7ae;
+  --dsw-alias-hovercard-label-tertiary: #a79f88;
+  --dsw-alias-hovercard-state-done: var(--og-lichen);
+  --dsw-alias-hovercard-state-error: #d98b71;
+
+  --dsw-alias-illustration-background: var(--og-paper-lo);
+  --dsw-alias-illustration-backing: var(--og-paper-deep);
+  --dsw-alias-illustration-detail: #b4a98f;
+  --dsw-alias-illustration-inset: var(--og-paper-hi);
+  --dsw-alias-illustration-shadow: #d6cbb4;
+  --dsw-alias-illustration-surface: var(--og-paper-hi);
+
+  --dsw-alias-interactive-bg-active: rgba(55, 74, 47, 0.13);
+  --dsw-alias-interactive-bg-hover-accent: rgba(55, 74, 47, 0.16);
+  --dsw-alias-interactive-bg-hover-danger: rgba(158, 68, 48, 0.07);
+  --dsw-alias-interactive-bg-hover-solid: var(--og-paper-lo);
+  --dsw-alias-interactive-bg-hover: rgba(55, 74, 47, 0.06);
+
+  --dsw-alias-json-tree-hover: rgba(55, 74, 47, 0.05);
+  --dsw-alias-json-tree-icon: #7a715e;
+  --dsw-alias-json-tree-keyword: #4b5d44;
+  --dsw-alias-json-tree-number: #8b6231;
+  --dsw-alias-json-tree-property: #7c4f3c;
+  --dsw-alias-json-tree-punctuation: #4a443a;
+  --dsw-alias-json-tree-string: #8a4c37;
+
+  --dsw-alias-label-caption: var(--og-ink-faint);
+  --dsw-alias-label-deep-diving: #43583c;
+  --dsw-alias-label-deep-diving-shimmer: #6f8467;
+  --dsw-alias-label-dimmed: #c9c0ac;
+  --dsw-alias-label-on-color: var(--og-cream);
+  --dsw-alias-label-primary: var(--og-ink);
+  --dsw-alias-label-primary-bluish: var(--og-moss-deep);
+  --dsw-alias-label-primary-dimmed: #35312a;
+  --dsw-alias-label-primary-foreground: var(--og-cream);
+  --dsw-alias-label-primary-inverted: var(--og-cream);
+  --dsw-alias-label-secondary: var(--og-ink-soft);
+  --dsw-alias-label-shimmer: rgba(35, 33, 27, 0.28);
+  --dsw-alias-label-tertiary: var(--og-ink-faint);
+
+  --dsw-alias-link: #8a4c37;
+  --dsw-alias-markdown-citation: var(--og-paper-lo);
+  --dsw-alias-markdown-code-block: #ece5d3;
+  --dsw-alias-markdown-code-block-banner: #e4dbc7;
+  --dsw-alias-markdown-code-segment-selected: #f8f3e6;
+  --dsw-alias-markdown-code-segment-unselected: #e8e1cf;
+  --dsw-alias-markdown-inline-code: #ece5d3;
+  --dsw-alias-markdown-placeholder: var(--og-paper-lo);
+  --dsw-alias-markdown-tag: var(--og-moss-soft);
+  --dsw-alias-menu-icon: var(--og-ink-soft);
+
+  --dsw-alias-scrollbar-bg-l1: #d8cfba;
+  --dsw-alias-scrollbar-bg-l2: #d8cfba;
+  --dsw-alias-scrollbar-hover-l1: #b9ad94;
+  --dsw-alias-scrollbar-hover-l2: #b9ad94;
+
+  --dsw-alias-state-business-primary: var(--og-moss);
+  --dsw-alias-state-business-tertiary: var(--og-moss-soft);
+  --dsw-alias-state-done-primary: #6f8168;
+  --dsw-alias-state-error-primary: var(--og-clay-deep);
+  --dsw-alias-state-error-secondary: #c9775c;
+  --dsw-alias-state-idle-primary: #c4b9a0;
+  --dsw-alias-state-success-primary: #4f6b4c;
+  --dsw-alias-state-success-secondary: #7f9a72;
+  --dsw-alias-state-success-tertiary: #e5eedd;
+  --dsw-alias-state-warn-label: #8f6626;
+  --dsw-alias-state-warn-primary: #b4802f;
+  --dsw-alias-state-warn-secondary: #c99a4c;
+  --dsw-alias-state-warn-tertiary: #f4e8ce;
+
+  --dsw-alias-code-diff-added: rgba(94, 122, 84, 0.1);
+  --dsw-alias-code-diff-deleted: rgba(158, 68, 48, 0.08);
+  --dsw-alias-file-diff-added-bg: #e9f0e2;
+  --dsw-alias-file-diff-added-gutter: #eff4ea;
+  --dsw-alias-file-diff-added-marker: #4f7a45;
+  --dsw-alias-file-diff-deleted-bg: #f6e5de;
+  --dsw-alias-file-diff-deleted-gutter: #faeee9;
+  --dsw-alias-file-diff-deleted-marker: #a34a33;
+
+  --dsw-alias-switch-thumb: #fffdf6;
+  --dsw-alias-toast-bg: var(--og-bark);
+  --dsw-alias-toast-label: var(--og-cream);
+  --dsw-alias-toast-action: #b9d2a8;
+  --dsw-alias-tooltip-bg: var(--og-bark);
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, var(--og-bark), #fff 20%);
+  --dsw-alias-tooltip-label: var(--og-cream);
+  --dsw-alias-trajectory-accent: var(--og-moss);
+  --dsw-alias-turn-trigger-bg: var(--dsw-alias-markdown-code-block);
+  --dsw-alias-turn-trigger-bg-hover: rgba(55, 74, 47, 0.08);
+
+  --dsw-specific-bubble: #efe6d4;
+  --dsw-specific-bubble-highlight: #e2d6bd;
+  --dsw-specific-file-upload-track: rgba(51, 48, 31, 0.08);
+  --dsw-specific-guide-hero: var(--og-moss-soft);
+  --dsw-specific-input-major: var(--og-paper-hi);
+  --dsw-specific-login-input: var(--og-paper-hi);
+  --dsw-specific-menu: rgba(250, 246, 235, 0.82);
+  --dsw-alias-menu-group-header-fill: rgba(246, 241, 228, 0.94);
+  --dsw-specific-selector: var(--og-paper-lo);
+  --dsw-specific-sidebar-fill: #efe8d8;
+  --dsw-specific-sidebar-nav-item-active: var(--og-moss-soft);
+  --dsw-specific-sidebar-nav-item-active-accent: #cdddbf;
+  --dsw-specific-sidebar-right-flash: var(--og-moss);
+  --dsw-specific-tip: var(--og-moss-soft);
+
+  background-color: var(--og-paper);
+  color: var(--og-ink);
+}
+
+/* ---------------------------------------------------------------- 2. 夜色 */
+html:has(body[data-ds-dark-theme]),
+html body[data-ds-dark-theme] {
+  --og-paper: #15170f;
+  --og-paper-hi: #1d2117;
+  --og-paper-lo: #11130c;
+  --og-paper-deep: #0d0f08;
+  --og-ink: #f5f0e0;
+  --og-ink-soft: #d5cfba;
+  --og-ink-faint: #a8a28b;
+  --og-line: rgba(240, 234, 210, 0.17);
+  --og-line-soft: rgba(240, 234, 210, 0.1);
+  --og-line-strong: rgba(240, 234, 210, 0.26);
+  --og-moss: #a3be94;
+  --og-moss-deep: #c3d6b3;
+  --og-moss-soft: #232a1d;
+  --og-lichen: #8aa07e;
+  --og-clay: #d08c6c;
+  --og-clay-deep: #e0a184;
+  --og-clay-soft: #2a211b;
+  --og-ochre: #d9ae6a;
+  --og-bark: #1b1e14;
+  --og-bark-soft: #22261a;
+  --og-cream: #f1ebd8;
+  --og-shadow: 0 0 0;
+
+  --dsw-static-neutral-bluish-00: #f7f5e9;
+  --dsw-static-neutral-bluish-50: #f3f1e4;
+  --dsw-static-neutral-bluish-55: #f0efdf;
+  --dsw-static-neutral-bluish-60: #eeeddd;
+  --dsw-static-neutral-bluish-75: #eaead9;
+  --dsw-static-neutral-bluish-90: #e6e5d3;
+  --dsw-static-neutral-bluish-100: #e2e2cf;
+  --dsw-static-neutral-bluish-150: #d2d4be;
+  --dsw-static-neutral-bluish-200: #c0c3ac;
+  --dsw-static-neutral-bluish-300: #a3a88e;
+  --dsw-static-neutral-bluish-310: #93997f;
+  --dsw-static-neutral-bluish-400: #7b8269;
+  --dsw-static-neutral-bluish-500: #5b634a;
+  --dsw-static-neutral-bluish-600: #454c36;
+  --dsw-static-neutral-bluish-700: #333926;
+  --dsw-static-neutral-bluish-750: #2a2f20;
+  --dsw-static-neutral-bluish-800: #232819;
+  --dsw-static-neutral-bluish-850: #1e2318;
+  --dsw-static-neutral-bluish-875: #1b1f15;
+  --dsw-static-neutral-bluish-900: #181c12;
+  --dsw-static-neutral-bluish-950: #14170f;
+  --dsw-static-neutral-bluish-1000: #0e100b;
+
+  --dsw-static-neutral-00: #f7f5e9;
+  --dsw-static-neutral-50: #efebdc;
+  --dsw-static-neutral-100: #e4dfcc;
+  --dsw-static-neutral-150: #d6d0bc;
+  --dsw-static-neutral-200: #c6c0ac;
+  --dsw-static-neutral-250: #b7b19d;
+  --dsw-static-neutral-300: #a7a18d;
+  --dsw-static-neutral-400: #8b8571;
+  --dsw-static-neutral-500: #736d5c;
+  --dsw-static-neutral-550: #615c4d;
+  --dsw-static-neutral-600: #4f4a3f;
+  --dsw-static-neutral-700: #3a372c;
+  --dsw-static-neutral-800: #2a281f;
+  --dsw-static-neutral-850: #232119;
+  --dsw-static-neutral-900: #1a1912;
+  --dsw-static-neutral-1000: #0b0b07;
+
+  --dsw-static-deepseek-50: #1c2318;
+  --dsw-static-deepseek-100: #242d1e;
+  --dsw-static-deepseek-200: #2c3724;
+  --dsw-static-deepseek-300: #3b4a30;
+  --dsw-static-deepseek-400: #7e9a6e;
+  --dsw-static-deepseek-450: #8faa7e;
+  --dsw-static-deepseek-500: #a2bb90;
+  --dsw-static-deepseek-600: #b4c9a3;
+  --dsw-static-deepseek-700-delete: #3f4a34;
+  --dsw-static-deepseek-800: #2a2e22;
+  --dsw-static-deepseek-900: #1f2318;
+
+  --dsw-static-blue-50: #1b2318;
+  --dsw-static-blue-50p: #1c2418;
+  --dsw-static-blue-75: #212a1d;
+  --dsw-static-blue-100: #26311f;
+  --dsw-static-blue-300: #3c4a34;
+  --dsw-static-blue-400: #7e9680;
+  --dsw-static-blue-450: #8fa98f;
+  --dsw-static-blue-500: #a4bd9f;
+  --dsw-static-blue-600: #b6cbaf;
+  --dsw-static-blue-800: #2e3a2b;
+  --dsw-static-blue-900: #1f2a1d;
+  --dsw-static-blue-950: #171f16;
+
+  --dsw-static-green-100: #22301e;
+  --dsw-static-green-400: #9cbb86;
+  --dsw-static-green-500: #a8c493;
+  --dsw-static-green-500-a08: rgba(168, 196, 147, 0.1);
+  --dsw-static-green-500-a12: rgba(168, 196, 147, 0.16);
+  --dsw-static-green-900: #2b3a26;
+
+  --dsw-static-amber-100: #2e2718;
+  --dsw-static-amber-400: #d9ae6a;
+  --dsw-static-amber-500: #c89a56;
+  --dsw-static-amber-600: #b98c4a;
+  --dsw-static-amber-900: #241d10;
+
+  --dsw-static-red-50: #2b1e19;
+  --dsw-static-red-100: #33231c;
+  --dsw-static-red-400: #d08c6c;
+  --dsw-static-red-400-a12: rgba(208, 140, 108, 0.16);
+  --dsw-static-red-500: #c97f62;
+  --dsw-static-red-600: #b96f52;
+  --dsw-static-red-600-a08: rgba(185, 111, 82, 0.1);
+  --dsw-static-red-900: #2a1610;
+
+  --dsw-static-violet-400: #a9b79b;
+  --dsw-static-violet-600: #8e9e82;
+
+  --dsw-alias-bg-base: var(--og-paper);
+  --dsw-alias-bg-document-preview: var(--og-paper-lo);
+  --dsw-alias-bg-document-selection: color-mix(in srgb, var(--og-moss) 34%, transparent);
+  --dsw-alias-label-document-preview: var(--og-ink-soft);
+  --dsw-alias-bg-layer-1: #1b1e15;
+  --dsw-alias-bg-layer-2: #20241a;
+  --dsw-alias-bg-layer-3: #262b1e;
+  --dsw-alias-bg-mask-1: rgba(6, 8, 4, 0.52);
+  --dsw-alias-bg-mask-2: rgba(6, 8, 4, 0.24);
+  --dsw-alias-bg-mask-3: rgba(6, 8, 4, 0.56);
+  --dsw-alias-bg-mask-photo: rgba(4, 5, 3, 0.9);
+  --dsw-alias-bg-mask-drop: rgba(21, 23, 15, 0.72);
+  --dsw-alias-bg-module-platform: var(--og-paper-hi);
+  --dsw-alias-bg-multi-select: var(--og-moss-soft);
+  --dsw-alias-bg-overlay: var(--og-paper-hi);
+  --dsw-alias-bg-skeleton: rgba(234, 227, 203, 0.07);
+
+  --dsw-alias-border-inverted2: rgba(234, 227, 203, 0.08);
+  --dsw-alias-border-inverted: rgba(234, 227, 203, 0.06);
+  --dsw-alias-border-l1: var(--og-line-soft);
+  --dsw-alias-border-l2-darkmode-thin: var(--og-line-soft);
+  --dsw-alias-border-l2: var(--og-line);
+  --dsw-alias-border-l3: var(--og-line);
+  --dsw-alias-border-l4: var(--og-line-strong);
+  --dsw-alias-border-selected: var(--og-moss);
+
+  --dsw-alias-brand-primary: var(--og-moss);
+  --dsw-alias-brand-primary-invert: var(--og-bark);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--og-moss);
+  --dsw-alias-brand-text: var(--og-moss-deep);
+
+  --dsw-alias-button-contrast-fill: var(--og-ink);
+  --dsw-alias-button-elevated-fill: var(--og-paper-hi);
+  --dsw-alias-button-floating-fill: var(--og-paper-hi);
+  --dsw-alias-button-floating-hover: #262b1e;
+  --dsw-alias-button-ghost-active-border: var(--og-moss);
+  --dsw-alias-button-ghost-active-fill: var(--og-moss-soft);
+  --dsw-alias-button-ghost-active-hover: #2b3223;
+  --dsw-alias-button-info-fill: var(--og-moss);
+  --dsw-alias-button-info-hover: var(--og-moss-deep);
+  --dsw-alias-button-primary-dimmed: var(--og-moss-soft);
+  --dsw-alias-button-primary-fill: var(--og-moss);
+  --dsw-alias-button-primary-hover: var(--og-moss-deep);
+  --dsw-alias-button-tool-bar-fill: rgba(35, 40, 26, 0.6);
+  --dsw-alias-button-tool-bar-fill-invisible: rgba(10, 12, 6, 0.4);
+  --dsw-alias-button-tool-bar-hover: rgba(35, 40, 26, 0.72);
+
+  --dsw-alias-card-fill: #1e2318;
+  --dsw-alias-card-fill-hover: #232a1c;
+  --dsw-alias-card-tile-fill: color-mix(in srgb, #f7f5e9 6%, transparent);
+
+  --dsw-alias-chart-messages: var(--og-moss);
+  --dsw-alias-chart-system: var(--og-ink-faint);
+  --dsw-alias-chart-tools: var(--og-clay);
+
+  --dsw-alias-hovercard-bg: #1b1f15;
+  --dsw-alias-hovercard-label-primary: var(--og-cream);
+  --dsw-alias-hovercard-label-secondary: #b8b39f;
+  --dsw-alias-hovercard-label-tertiary: #918d7a;
+  --dsw-alias-hovercard-state-done: var(--og-lichen);
+  --dsw-alias-hovercard-state-error: #d98b71;
+
+  --dsw-alias-illustration-background: #1b1f15;
+  --dsw-alias-illustration-backing: #2a2f20;
+  --dsw-alias-illustration-detail: #6b7057;
+  --dsw-alias-illustration-inset: #20241a;
+  --dsw-alias-illustration-shadow: #14170f;
+  --dsw-alias-illustration-surface: #232819;
+
+  --dsw-alias-interactive-bg-active: rgba(234, 227, 203, 0.13);
+  --dsw-alias-interactive-bg-hover-accent: rgba(234, 227, 203, 0.18);
+  --dsw-alias-interactive-bg-hover-danger: rgba(208, 140, 108, 0.14);
+  --dsw-alias-interactive-bg-hover-solid: #232a1c;
+  --dsw-alias-interactive-bg-hover: rgba(234, 227, 203, 0.07);
+
+  --dsw-alias-json-tree-hover: rgba(234, 227, 203, 0.06);
+  --dsw-alias-json-tree-icon: #8b8571;
+  --dsw-alias-json-tree-keyword: #a9c79a;
+  --dsw-alias-json-tree-number: #d9ae6a;
+  --dsw-alias-json-tree-property: #d59d82;
+  --dsw-alias-json-tree-punctuation: #d2d4be;
+  --dsw-alias-json-tree-string: #e0a184;
+
+  --dsw-alias-label-caption: var(--og-ink-faint);
+  --dsw-alias-label-deep-diving: #b3c9a2;
+  --dsw-alias-label-deep-diving-shimmer: #8e9e82;
+  --dsw-alias-label-dimmed: #3a4030;
+  --dsw-alias-label-on-color: var(--og-cream);
+  --dsw-alias-label-primary: var(--og-ink);
+  --dsw-alias-label-primary-bluish: var(--og-moss-deep);
+  --dsw-alias-label-primary-dimmed: #d8d3c0;
+  --dsw-alias-label-primary-foreground: #1a1d13;
+  --dsw-alias-label-primary-inverted: #1a1d13;
+  --dsw-alias-label-secondary: var(--og-ink-soft);
+  --dsw-alias-label-shimmer: rgba(234, 227, 203, 0.42);
+  --dsw-alias-label-tertiary: var(--og-ink-faint);
+
+  --dsw-alias-link: var(--og-clay);
+  --dsw-alias-markdown-citation: #232819;
+  --dsw-alias-markdown-code-block: #1a1e14;
+  --dsw-alias-markdown-code-block-banner: #22271b;
+  --dsw-alias-markdown-code-segment-selected: #262c1d;
+  --dsw-alias-markdown-code-segment-unselected: #1a1e14;
+  --dsw-alias-markdown-inline-code: #262c1d;
+  --dsw-alias-markdown-placeholder: #232819;
+  --dsw-alias-markdown-tag: var(--og-moss-soft);
+  --dsw-alias-menu-icon: var(--og-ink-soft);
+
+  --dsw-alias-scrollbar-bg-l1: #333926;
+  --dsw-alias-scrollbar-bg-l2: #3a4130;
+  --dsw-alias-scrollbar-hover-l1: #4b5338;
+  --dsw-alias-scrollbar-hover-l2: #55603f;
+
+  --dsw-alias-state-business-primary: var(--og-moss);
+  --dsw-alias-state-business-tertiary: var(--og-moss-soft);
+  --dsw-alias-state-done-primary: var(--og-lichen);
+  --dsw-alias-state-error-primary: var(--og-clay);
+  --dsw-alias-state-error-secondary: #c97f62;
+  --dsw-alias-state-idle-primary: #4a5040;
+  --dsw-alias-state-success-primary: var(--og-moss);
+  --dsw-alias-state-success-secondary: #9cbb86;
+  --dsw-alias-state-success-tertiary: var(--og-moss-soft);
+  --dsw-alias-state-warn-label: var(--og-ochre);
+  --dsw-alias-state-warn-primary: #c89a56;
+  --dsw-alias-state-warn-secondary: var(--og-ochre);
+  --dsw-alias-state-warn-tertiary: #2e2718;
+
+  --dsw-alias-code-diff-added: rgba(168, 196, 147, 0.14);
+  --dsw-alias-code-diff-deleted: rgba(208, 140, 108, 0.14);
+  --dsw-alias-file-diff-added-bg: #1e2a19;
+  --dsw-alias-file-diff-added-gutter: #182013;
+  --dsw-alias-file-diff-added-marker: #86a86f;
+  --dsw-alias-file-diff-deleted-bg: #2b1d17;
+  --dsw-alias-file-diff-deleted-gutter: #21150f;
+  --dsw-alias-file-diff-deleted-marker: #c8815f;
+
+  --dsw-alias-switch-thumb: #cfd6bb;
+  --dsw-alias-toast-bg: #232819;
+  --dsw-alias-toast-label: var(--og-cream);
+  --dsw-alias-toast-action: #a9c79a;
+  --dsw-alias-tooltip-bg: #232819;
+  --dsw-alias-tooltip-key-bg: color-mix(in srgb, #232819, #fff 16%);
+  --dsw-alias-tooltip-label: var(--og-cream);
+  --dsw-alias-trajectory-accent: var(--og-moss);
+  --dsw-alias-turn-trigger-bg: #1a1e14;
+  --dsw-alias-turn-trigger-bg-hover: rgba(234, 227, 203, 0.07);
+
+  --dsw-specific-bubble: #232a1c;
+  --dsw-specific-bubble-highlight: #2c3524;
+  --dsw-specific-file-upload-track: rgba(0, 0, 0, 0.12);
+  --dsw-specific-guide-hero: #2a3321;
+  --dsw-specific-input-major: #1e2318;
+  --dsw-specific-login-input: #1a1e14;
+  --dsw-specific-menu: rgba(27, 31, 21, 0.86);
+  --dsw-alias-menu-group-header-fill: rgba(27, 31, 21, 0.95);
+  --dsw-specific-selector: #262c1d;
+  --dsw-specific-sidebar-fill: #181b12;
+  --dsw-specific-sidebar-nav-item-active: #232a1c;
+  --dsw-specific-sidebar-nav-item-active-accent: #2f3a25;
+  --dsw-specific-sidebar-right-flash: var(--og-moss);
+  --dsw-specific-tip: #232a1c;
+
+  background-color: var(--og-paper);
+  color: var(--og-ink);
+}
+
+/* -------------------------------------------------- 3. 纸纹、地面与整体字 */
+/* 纸色与纸纹落在 html 上：body 若自己刷纸色，就会盖住 body 下的 #vg-scenery
+   （负 z-index 子层画在 body 自身背景之下），角落藤枝便永远不露。 */
